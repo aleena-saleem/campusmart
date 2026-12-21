@@ -26,7 +26,7 @@ export default async function VendorStorefrontPage({ params }: Props) {
         include: { images: { orderBy: { position: "asc" }, take: 1 }, category: { select: { name: true } } },
       },
     },
-  });
+  }).catch(() => null);
 
   if (!vendor || vendor.status !== "APPROVED") notFound();
 

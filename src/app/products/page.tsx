@@ -30,7 +30,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
   const minP     = sp.minPrice ? Number(sp.minPrice) * 100 : undefined;
   const maxP     = sp.maxPrice ? Number(sp.maxPrice) * 100 : undefined;
 
-  const categories = await db.category.findMany({ orderBy: { name: "asc" } });
+  const categories = await db.category.findMany({ orderBy: { name: "asc" } }).catch(() => []);
 
   const baseWhere = {
     status: "ACTIVE" as const,
@@ -81,8 +81,8 @@ export default async function ProductsPage({ searchParams }: PageProps) {
         vendor:   { select: { name: true, slug: true } },
         category: { select: { name: true } },
       },
-    }),
-    db.product.count({ where: { status: "ACTIVE" } }),
+    }).catch(() => []),
+    db.product.count({ where: { status: "ACTIVE" } }).catch(() => 0),
   ]);
 
   const hasMore  = rows.length > PAGE_SIZE;

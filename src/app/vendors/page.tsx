@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Star, Package } from "lucide-react";
+import { Star, Package, Store } from "lucide-react";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/Badge";
 
@@ -15,7 +15,7 @@ export default async function VendorsPage() {
     where:   { status: "APPROVED" },
     orderBy: { name: "asc" },
     include: { _count: { select: { products: true } } },
-  });
+  }).catch(() => []);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -24,7 +24,16 @@ export default async function VendorsPage() {
         <p className="text-text-muted mt-1">{vendors.length} verified student-run stores</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {vendors.map(v => (
+        {vendors.length === 0 ? (
+          <div className="col-span-3 bg-surface border border-border rounded-2xl p-16 text-center">
+            <Store className="w-12 h-12 text-text-faint mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-text mb-2">No vendors yet</h3>
+            <p className="text-text-muted text-sm mb-6">Be the first vendor on CampusMart!</p>
+            <Link href="/register" className="inline-flex items-center gap-2 bg-olive-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-olive-800 transition-colors">
+              Apply as Vendor
+            </Link>
+          </div>
+        ) : vendors.map(v => (
           <Link key={v.id} href={`/vendors/${v.slug}`}
             className="flex flex-col gap-4 p-6 bg-surface border border-border rounded-2xl hover:border-olive-300 hover:shadow-sm hover:-translate-y-0.5 transition-all group">
             <div className="flex items-center gap-4">

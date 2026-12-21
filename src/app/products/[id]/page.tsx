@@ -36,7 +36,7 @@ export default async function ProductDetailPage({ params }: Props) {
         category: { select: { name: true, slug: true } },
         reviews:  { include: { user: { select: { firstName: true, lastName: true } } }, orderBy: { createdAt: "desc" }, take: 10 },
       },
-    }),
+    }).catch(() => null),
     getSession(),
   ]);
 
