@@ -1,11 +1,7 @@
 import { PrismaClient } from "@prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 
-const connectionString =
-  process.env.DATABASE_URL ?? "postgresql://postgres:password@localhost:5432/campusmart";
-const adapter = new PrismaPg({ connectionString });
-const db = new PrismaClient({ adapter });
+const db = new PrismaClient();
 
 const CATEGORIES = [
   { name: "Electronics",   slug: "electronics",   icon: "💻" },

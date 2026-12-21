@@ -6,7 +6,6 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
 import { ProductSchema } from "@/lib/validations";
 import type { ActionResult } from "./auth";
-import type { PrismaClient } from "@prisma/client";
 
 // Re-export so pages can import the type
 export type { ActionResult };
@@ -125,8 +124,6 @@ export async function deleteProductAction(productId: string): Promise<ActionResu
 }
 
 // ── Atomic reservation ────────────────────────────────────────────────────────
-type TxClient = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
-
 export async function reserveProductAction(
   productId: string,
   quantity: number
@@ -135,7 +132,7 @@ export async function reserveProductAction(
   if (!session) return { error: "You must be signed in to reserve items." };
 
   try {
-    await db.$transaction(async (tx: TxClient) => {
+    await db.$transaction(async (tx) => {
       const product = await tx.product.findUnique({
         where:  { id: productId },
         select: { id: true, stock: true, priceInCents: true, status: true },

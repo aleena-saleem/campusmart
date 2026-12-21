@@ -33,13 +33,13 @@ export default async function AdminReportsPage() {
   });
 
   const productDetails = await db.product.findMany({
-    where: { id: { in: topProducts.map(t => t.productId) } },
+    where: { id: { in: topProducts.map((t: { productId: string }) => t.productId) } },
     select: { id: true, name: true },
   });
 
-  const topWithNames = topProducts.map(t => ({
+  const topWithNames = topProducts.map((t: { productId: string; _sum: { quantity: number | null } }) => ({
     ...t,
-    name: productDetails.find(p => p.id === t.productId)?.name ?? "Unknown",
+    name: productDetails.find((p: { id: string; name: string }) => p.id === t.productId)?.name ?? "Unknown",
   }));
 
   return (
@@ -68,7 +68,7 @@ export default async function AdminReportsPage() {
         <CardBody>
           <h2 className="text-base font-semibold text-text mb-4">Top Products This Month</h2>
           <div className="flex flex-col gap-2">
-            {topWithNames.map((t, i) => (
+            {topWithNames.map((t: { productId: string; name: string; _sum: { quantity: number | null } }, i: number) => (
               <div key={t.productId} className="flex items-center gap-3 p-3 bg-bg rounded-xl text-sm">
                 <span className="w-6 h-6 rounded-full bg-olive-100 flex items-center justify-center text-xs font-bold text-olive-700">{i + 1}</span>
                 <span className="flex-1 text-text truncate">{t.name}</span>
