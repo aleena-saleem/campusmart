@@ -21,27 +21,28 @@ export default async function EditProductPage({ params }: Props) {
   const vendor = await db.vendor.findUnique({ where: { userId: session.id } });
   if (!vendor) redirect("/register");
 
-  const product = await db.product.findUnique({
-    where:   { id },
-    include: { category: true },
-  });
+  const [product, categories] = await Promise.all([
+    db.product.findUnique({ where: { id }, include: { category: true } }),
+    db.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true, icon: true, slug: true } }),
+  ]);
 
   if (!product || product.vendorId !== vendor.id) notFound();
 
-  // Bind the productId so the form action is a plain (prev, formData) => Promise<ActionResult>
   const action = updateProductAction.bind(null, id);
 
   return (
     <EditProductForm
       product={{
-        id:          product.id,
-        name:        product.name,
-        description: product.description ?? "",
-        priceInCents: product.priceInCents,
+        id:           product.id,
+        name:         product.name,
+        description:  product.description ?? "",
+        // Show price in PKR (divide stored paisa by 100)
+        priceInPKR:   product.priceInCents / 100,
         stock:        product.stock,
         categoryId:   product.categoryId,
         status:       product.status,
       }}
+      categories={categories}
       action={action}
     />
   );

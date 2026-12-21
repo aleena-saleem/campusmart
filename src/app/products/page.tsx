@@ -151,10 +151,19 @@ export default async function ProductsPage({ searchParams }: PageProps) {
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <Package className="w-12 h-12 text-text-faint mb-4" />
               <h3 className="text-lg font-semibold text-text">No products found</h3>
-              <p className="text-text-muted mt-1 text-sm">Try different keywords or remove filters.</p>
-              <Link href="/products" className="mt-4 text-sm text-olive-700 hover:text-olive-800 font-medium">
-                Clear all filters →
-              </Link>
+              <p className="text-text-muted mt-1 text-sm max-w-sm">
+                {q
+                  ? `No results for "${q}". Try different keywords or browse all categories.`
+                  : "No products match your filters. Try removing some filters."}
+              </p>
+              <div className="flex gap-3 mt-5">
+                <Link href="/products" className="text-sm text-olive-700 hover:text-olive-800 font-medium border border-olive-300 px-4 py-2 rounded-xl hover:bg-olive-50 transition-colors">
+                  Clear all filters
+                </Link>
+                <Link href="/categories" className="text-sm text-text-muted hover:text-text px-4 py-2 rounded-xl border border-border hover:bg-bg transition-colors">
+                  Browse categories
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">

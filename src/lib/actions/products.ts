@@ -42,11 +42,15 @@ export async function createProductAction(
   const parsed = ProductSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  // Vendor enters price in PKR — convert to paisa (×100) for storage
+  const priceInCents = Math.round(parsed.data.priceInCents * 100);
+
   const product = await db.product.create({
     data: {
       vendorId: vendor.id,
       slug:     slugify(parsed.data.name, crypto.randomUUID()),
       ...parsed.data,
+      priceInCents,
     },
   });
 
@@ -96,7 +100,13 @@ export async function updateProductAction(
   const parsed = ProductSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  await db.product.update({ where: { id: productId }, data: parsed.data });
+  // Convert PKR → paisa
+  const priceInCents = Math.round(parsed.data.priceInCents * 100);
+
+  await db.product.update({
+    where: { id: productId },
+    data:  { ...parsed.data, priceInCents },
+  });
 
   revalidatePath(`/products/${productId}`);
   revalidatePath("/vendor/products");

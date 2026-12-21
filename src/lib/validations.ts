@@ -14,30 +14,31 @@ export const LoginSchema = z.object({
 });
 
 export const ProductSchema = z.object({
-  name:        z.string().min(3, "Name must be at least 3 characters"),
-  description: z.string().optional(),
+  name:         z.string().min(3, "Name must be at least 3 characters"),
+  description:  z.string().optional(),
+  // Accepts the PKR amount entered by the vendor; converted to paisa in the action
   priceInCents: z.coerce
     .number()
-    .int("Price must be a whole number")
     .min(1, "Price must be greater than 0"),
-  stock:       z.coerce.number().int().min(0),
-  categoryId:  z.string().cuid("Invalid category"),
-  status:      z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).default("ACTIVE"),
+  stock:        z.coerce.number().int("Stock must be a whole number").min(0),
+  // Accept any non-empty string — works with both cuid and UUID (Supabase/Postgres)
+  categoryId:   z.string().min(1, "Please select a category"),
+  status:       z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).default("ACTIVE"),
 });
 
 export const ReviewSchema = z.object({
-  productId: z.string().cuid(),
+  productId: z.string().min(1),
   rating:    z.coerce.number().int().min(1).max(5),
   body:      z.string().max(1000).optional(),
 });
 
 export const ReservationSchema = z.object({
-  productId: z.string().cuid(),
+  productId: z.string().min(1),
   quantity:  z.coerce.number().int().min(1),
 });
 
-export type RegisterInput    = z.infer<typeof RegisterSchema>;
-export type LoginInput        = z.infer<typeof LoginSchema>;
-export type ProductInput      = z.infer<typeof ProductSchema>;
-export type ReviewInput        = z.infer<typeof ReviewSchema>;
-export type ReservationInput  = z.infer<typeof ReservationSchema>;
+export type RegisterInput   = z.infer<typeof RegisterSchema>;
+export type LoginInput      = z.infer<typeof LoginSchema>;
+export type ProductInput    = z.infer<typeof ProductSchema>;
+export type ReviewInput     = z.infer<typeof ReviewSchema>;
+export type ReservationInput = z.infer<typeof ReservationSchema>;
