@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Card, CardBody } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { OrderActions } from "../OrderActions";
 
 export const dynamic = "force-dynamic";
 
@@ -100,16 +101,26 @@ export default async function VendorDashboardPage() {
 
       <Card>
         <CardBody>
-          <h2 className="text-base font-semibold text-text mb-4">Recent Orders</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-semibold text-text">Recent Orders</h2>
+            <Link href="/vendor/orders" className="text-xs font-medium text-olive-700 hover:text-olive-800">
+              View all orders →
+            </Link>
+          </div>
           {recentOrders.length === 0 ? (
             <p className="text-sm text-text-muted text-center py-6">No orders yet.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {recentOrders.map(o => (
-                <div key={o.id} className="flex items-center justify-between p-3 bg-bg rounded-xl text-sm">
-                  <span className="font-mono text-xs text-text-muted">{o.id.slice(-8).toUpperCase()}</span>
-                  <span className="text-text truncate max-w-[200px]">{o.items[0]?.product.name}</span>
-                  <Badge variant={o.status === "COMPLETED" ? "success" : o.status === "CANCELLED" ? "danger" : "warning"}>{o.status}</Badge>
+                <div key={o.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-bg rounded-xl text-sm">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="font-mono text-xs text-text-muted shrink-0">{o.id.slice(-8).toUpperCase()}</span>
+                    <span className="text-text truncate max-w-[200px]">{o.items[0]?.product.name}</span>
+                  </div>
+                  <div className="flex items-center gap-3 sm:justify-end">
+                    <Badge variant={o.status === "COMPLETED" ? "success" : o.status === "CANCELLED" ? "danger" : o.status === "CONFIRMED" || o.status === "READY" ? "default" : "warning"}>{o.status}</Badge>
+                    <OrderActions orderId={o.id} status={o.status} />
+                  </div>
                 </div>
               ))}
             </div>

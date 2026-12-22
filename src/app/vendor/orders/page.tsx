@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/Badge";
 import { ShoppingCart } from "lucide-react";
+import { OrderActions } from "../OrderActions";
 
 export const dynamic = "force-dynamic";
 
@@ -43,11 +44,11 @@ export default async function VendorOrdersPage() {
           <p className="font-medium text-text">No orders yet</p>
         </div>
       ) : (
-        <div className="bg-surface border border-border rounded-2xl overflow-hidden">
+        <div className="bg-surface border border-border rounded-2xl overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-border bg-bg">
               <tr>
-                {["Order","Buyer","Product","Total","Status"].map(h => (
+                {["Order","Buyer","Product","Total","Status","Actions"].map(h => (
                   <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-text-muted uppercase tracking-wide">{h}</th>
                 ))}
               </tr>
@@ -60,7 +61,10 @@ export default async function VendorOrdersPage() {
                   <td className="px-5 py-4 hidden md:table-cell text-text-muted truncate max-w-[180px]">{o.items[0]?.product.name}</td>
                   <td className="px-5 py-4 font-medium">{fmt(o.totalInCents)}</td>
                   <td className="px-5 py-4">
-                    <Badge variant={o.status === "COMPLETED" ? "success" : o.status === "CANCELLED" ? "danger" : "warning"}>{o.status}</Badge>
+                    <Badge variant={o.status === "COMPLETED" ? "success" : o.status === "CANCELLED" ? "danger" : o.status === "CONFIRMED" || o.status === "READY" ? "default" : "warning"}>{o.status}</Badge>
+                  </td>
+                  <td className="px-5 py-4">
+                    <OrderActions orderId={o.id} status={o.status} align="start" />
                   </td>
                 </tr>
               ))}
