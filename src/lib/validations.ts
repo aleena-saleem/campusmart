@@ -37,8 +37,16 @@ export const ReservationSchema = z.object({
   quantity:  z.coerce.number().int().min(1),
 });
 
-export type RegisterInput   = z.infer<typeof RegisterSchema>;
-export type LoginInput      = z.infer<typeof LoginSchema>;
-export type ProductInput    = z.infer<typeof ProductSchema>;
-export type ReviewInput     = z.infer<typeof ReviewSchema>;
-export type ReservationInput = z.infer<typeof ReservationSchema>;
+export const UpdateProfileSchema = z.object({
+  firstName: z.string().trim().min(2, "First name must be at least 2 characters").max(50, "First name is too long"),
+  lastName:  z.string().trim().min(2, "Last name must be at least 2 characters").max(50, "Last name is too long"),
+  becomeVendor: z.boolean().optional().default(false),
+  storeName: z.string().trim().max(80, "Store name must be 80 characters or less").optional(),
+});
+
+export type RegisterInput      = z.infer<typeof RegisterSchema>;
+export type LoginInput         = z.infer<typeof LoginSchema>;
+export type ProductInput       = z.infer<typeof ProductSchema>;
+export type ReviewInput        = z.infer<typeof ReviewSchema>;
+export type ReservationInput   = z.infer<typeof ReservationSchema>;
+export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>;

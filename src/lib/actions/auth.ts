@@ -1,12 +1,14 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { createSession, destroySession } from "@/lib/auth";
-import { RegisterSchema, LoginSchema } from "@/lib/validations";
+import { createSession, destroySession, getSession } from "@/lib/auth";
+import { RegisterSchema, LoginSchema, UpdateProfileSchema } from "@/lib/validations";
 
 export type ActionResult = { error?: string; success?: boolean };
+export type UpdateProfileResult = ActionResult & { becameVendor?: boolean };
 
 // ── Register ──────────────────────────────────────────────────────────────────
 export async function registerAction(
@@ -109,6 +111,101 @@ export async function loginAction(
     if (err instanceof Error && err.message === "NEXT_REDIRECT") throw err;
     console.error("Login error:", err);
     return { error: "Sign in failed. Please try again." };
+  }
+}
+
+// ── Update profile (and optional BUYER → VENDOR upgrade) ──────────────────────
+export async function updateProfileAction(
+  _prev: UpdateProfileResult,
+  formData: FormData
+): Promise<UpdateProfileResult> {
+  try {
+    const session = await getSession();
+    if (!session) return { error: "Please sign in to update your profile." };
+
+    const raw = {
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      becomeVendor: formData.get("becomeVendor") === "on",
+      storeName: (formData.get("storeName") as string | null) ?? undefined,
+    };
+
+    const parsed = UpdateProfileSchema.safeParse(raw);
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0].message };
+    }
+
+    const { firstName, lastName, becomeVendor, storeName } = parsed.data;
+
+    const currentUser = await db.user.findUnique({
+      where: { id: session.id },
+      select: { id: true, email: true, role: true },
+    });
+    if (!currentUser) return { error: "Account not found." };
+
+    const shouldUpgradeToVendor = currentUser.role === "BUYER" && becomeVendor;
+    const nextRole: "BUYER" | "VENDOR" | "ADMIN" = shouldUpgradeToVendor
+      ? "VENDOR"
+      : currentUser.role;
+
+    const updatedUser = await db.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: currentUser.id },
+        data: {
+          firstName,
+          lastName,
+          role: nextRole,
+        },
+        select: {
+          id: true,
+          email: true,
+          firstName: true,
+          lastName: true,
+          role: true,
+        },
+      });
+
+      if (shouldUpgradeToVendor) {
+        const existingVendor = await tx.vendor.findUnique({
+          where: { userId: user.id },
+          select: { id: true },
+        });
+        if (!existingVendor) {
+          const finalStoreName = storeName?.trim() || `${firstName} ${lastName}'s Store`;
+          const baseSlug = finalStoreName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+          const slug = `${baseSlug || "store"}-${user.id.slice(-6)}`;
+
+          await tx.vendor.create({
+            data: {
+              userId: user.id,
+              name: finalStoreName,
+              slug,
+              status: "PENDING",
+            },
+          });
+        }
+      }
+
+      return user;
+    });
+
+    await createSession({
+      id: updatedUser.id,
+      email: updatedUser.email,
+      firstName: updatedUser.firstName,
+      lastName: updatedUser.lastName,
+      role: updatedUser.role,
+    });
+
+    revalidatePath("/account");
+    revalidatePath("/vendor/dashboard");
+    return { success: true, becameVendor: shouldUpgradeToVendor };
+  } catch (err: unknown) {
+    console.error("Update profile error:", err);
+    return { error: "Failed to update profile. Please try again." };
   }
 }
 
