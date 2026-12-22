@@ -97,7 +97,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
     name:         p.name,
     slug:         p.slug,
     priceInCents: p.priceInCents,
-    imageUrl:     p.images[0]?.url ?? "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop",
+    imageUrl:     p.images[0]?.url?.trim() || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop",
     vendorName:   p.vendor.name,
     vendorSlug:   p.vendor.slug,
     rating:       p.rating,

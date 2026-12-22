@@ -25,8 +25,12 @@ function fmt(cents: number) {
   }).format(cents / 100);
 }
 
+const FALLBACK_IMAGE_URL =
+  "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop";
+
 export function ProductCard({ product, className }: { product: ProductCardData; className?: string }) {
   const oos = product.stock === 0;
+  const imageSrc = product.imageUrl?.trim() || FALLBACK_IMAGE_URL;
   return (
     <article className={cn(
       "group bg-surface border border-border rounded-2xl overflow-hidden",
@@ -37,7 +41,7 @@ export function ProductCard({ product, className }: { product: ProductCardData; 
       <div className="relative h-52 bg-olive-50 overflow-hidden">
         <Link href={`/products/${product.id}`} tabIndex={-1} aria-hidden>
           <Image
-            src={product.imageUrl}
+            src={imageSrc}
             alt={product.name}
             fill
             className={cn(
