@@ -33,8 +33,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
-# generated demo vendor credentials (never commit)
+# generated demo credentials (never commit)
 demo-vendor-credentials.local.*
+demo-buyer-credentials.local.*
 
 # vercel
 .vercel

@@ -9,14 +9,51 @@
  */
 
 export const DEMO_VENDOR_COUNT = 200;
+export const DEMO_BUYER_COUNT = 500;
 export const DEMO_PRODUCTS_PER_CATEGORY = 500;
+export const DEMO_ORDER_COUNT = 500;
 export const DEMO_EMAIL_DOMAIN = "campusmart-demo.edu.pk";
+
+export type DemoOrderStatus =
+  | "PENDING"
+  | "CONFIRMED"
+  | "PROCESSING"
+  | "READY"
+  | "COMPLETED"
+  | "CANCELLED";
 
 export interface DemoCategorySpec {
   name: string;
   slug: string;
   icon: string;
   aliases: string[];
+  parentSlug?: string;
+}
+
+export interface DemoBuyerSeed {
+  index: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  studentId: string;
+  phone: string;
+}
+
+export interface DemoOrderItemSpec {
+  id: string;
+  productSlug: string;
+  quantity: number;
+}
+
+export interface DemoOrderSeed {
+  index: number;
+  id: string;
+  buyerEmail: string;
+  status: DemoOrderStatus;
+  note: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  items: DemoOrderItemSpec[];
 }
 
 export interface DemoVendorSeed {
@@ -62,6 +99,55 @@ export const DEMO_CATEGORIES: DemoCategorySpec[] = [
     aliases: ["home and living", "home & living", "home-living", "home-and-living"],
   },
   { name: "Others", slug: "others", icon: "📦", aliases: ["others", "other", "misc"] },
+];
+
+// 40 additional categories (10 base + 40 new = 50 total categories)
+export const DEMO_ADDITIONAL_CATEGORIES: DemoCategorySpec[] = [
+  { name: "Mobile Phones", slug: "mobile-phones", icon: "📱", aliases: ["mobile phones", "smartphones"], parentSlug: "electronics" },
+  { name: "Laptops", slug: "laptops", icon: "💻", aliases: ["laptops", "notebooks-pc"], parentSlug: "electronics" },
+  { name: "Tablets", slug: "tablets", icon: "📲", aliases: ["tablets", "ipads"], parentSlug: "electronics" },
+  { name: "Headphones", slug: "headphones", icon: "🎧", aliases: ["headphones", "earphones", "audio"], parentSlug: "electronics" },
+  { name: "Smartwatches", slug: "smartwatches", icon: "⌚", aliases: ["smartwatches", "smart watches"], parentSlug: "electronics" },
+  { name: "Gaming", slug: "gaming", icon: "🎮", aliases: ["gaming", "video games"], parentSlug: "electronics" },
+  { name: "Computer Accessories", slug: "computer-accessories", icon: "🖱️", aliases: ["computer accessories", "pc accessories"], parentSlug: "electronics" },
+  { name: "Cameras", slug: "cameras", icon: "📷", aliases: ["cameras", "photography"], parentSlug: "electronics" },
+  { name: "Men's Clothing", slug: "mens-clothing", icon: "👔", aliases: ["men's clothing", "mens clothing", "menswear"], parentSlug: "fashion" },
+  { name: "Women's Clothing", slug: "womens-clothing", icon: "👗", aliases: ["women's clothing", "womens clothing", "womenswear"], parentSlug: "fashion" },
+  { name: "Traditional Wear", slug: "traditional-wear", icon: "🧥", aliases: ["traditional wear", "ethnic wear"], parentSlug: "fashion" },
+  { name: "Bags", slug: "bags", icon: "👜", aliases: ["bags", "backpacks"], parentSlug: "accessories" },
+  { name: "Watches", slug: "watches", icon: "🕰️", aliases: ["watches", "wristwatches"], parentSlug: "accessories" },
+  { name: "Jewelry", slug: "jewelry", icon: "💍", aliases: ["jewelry", "jewellery"], parentSlug: "accessories" },
+  { name: "Sneakers", slug: "sneakers", icon: "👟", aliases: ["sneakers", "trainers"], parentSlug: "shoes" },
+  { name: "Sandals", slug: "sandals", icon: "🩴", aliases: ["sandals", "slippers", "slides"], parentSlug: "shoes" },
+  { name: "Formal Shoes", slug: "formal-shoes", icon: "👞", aliases: ["formal shoes", "dress shoes"], parentSlug: "shoes" },
+  { name: "Textbooks", slug: "textbooks", icon: "📖", aliases: ["textbooks", "course books"], parentSlug: "books" },
+  { name: "Engineering Books", slug: "engineering-books", icon: "📐", aliases: ["engineering books"], parentSlug: "books" },
+  { name: "Programming Books", slug: "programming-books", icon: "📘", aliases: ["programming books", "coding books"], parentSlug: "books" },
+  { name: "Notebooks", slug: "notebooks", icon: "📓", aliases: ["notebooks", "journals"], parentSlug: "stationery" },
+  { name: "Pens", slug: "pens", icon: "🖊️", aliases: ["pens", "markers"], parentSlug: "stationery" },
+  { name: "Art Supplies", slug: "art-supplies", icon: "🎨", aliases: ["art supplies", "craft supplies"], parentSlug: "stationery" },
+  { name: "Skincare", slug: "skincare", icon: "🧴", aliases: ["skincare", "skin care"], parentSlug: "beauty" },
+  { name: "Makeup", slug: "makeup", icon: "💄", aliases: ["makeup", "cosmetics"], parentSlug: "beauty" },
+  { name: "Haircare", slug: "haircare", icon: "🪮", aliases: ["haircare", "hair care"], parentSlug: "beauty" },
+  { name: "Perfumes", slug: "perfumes", icon: "🌸", aliases: ["perfumes", "fragrances"], parentSlug: "beauty" },
+  { name: "Fitness Equipment", slug: "fitness-equipment", icon: "🏋️", aliases: ["fitness equipment", "gym gear"], parentSlug: "sports" },
+  { name: "Sportswear", slug: "sportswear", icon: "🏃", aliases: ["sportswear", "activewear"], parentSlug: "sports" },
+  { name: "Football", slug: "football", icon: "⚽", aliases: ["football", "soccer"], parentSlug: "sports" },
+  { name: "Cricket", slug: "cricket", icon: "🏏", aliases: ["cricket"], parentSlug: "sports" },
+  { name: "Cycling", slug: "cycling", icon: "🚴", aliases: ["cycling", "bikes"], parentSlug: "sports" },
+  { name: "Kitchen Essentials", slug: "kitchen-essentials", icon: "🍳", aliases: ["kitchen essentials", "kitchenware"], parentSlug: "home-and-living" },
+  { name: "Furniture", slug: "furniture", icon: "🪑", aliases: ["furniture"], parentSlug: "home-and-living" },
+  { name: "Bedding", slug: "bedding", icon: "🛏️", aliases: ["bedding", "linens"], parentSlug: "home-and-living" },
+  { name: "Lighting", slug: "lighting", icon: "💡", aliases: ["lighting", "lamps"], parentSlug: "home-and-living" },
+  { name: "Room Decor", slug: "room-decor", icon: "🪴", aliases: ["room decor", "home decor", "decor"], parentSlug: "home-and-living" },
+  { name: "Storage", slug: "storage", icon: "🗄️", aliases: ["storage", "organizers"], parentSlug: "home-and-living" },
+  { name: "Cleaning Supplies", slug: "cleaning-supplies", icon: "🧹", aliases: ["cleaning supplies", "cleaning"], parentSlug: "home-and-living" },
+  { name: "Musical Instruments", slug: "musical-instruments", icon: "🎸", aliases: ["musical instruments", "music"], parentSlug: "others" },
+];
+
+export const ALL_DEMO_CATEGORIES: DemoCategorySpec[] = [
+  ...DEMO_CATEGORIES,
+  ...DEMO_ADDITIONAL_CATEGORIES,
 ];
 
 // ─── Deterministic PRNG (Mulberry32) ─────────────────────────────────────────
@@ -491,10 +577,39 @@ export const CATEGORY_CATALOGS: Record<string, CategoryCatalog> = {
   },
 };
 
+const STUDENT_SEMESTERS = ["FA22", "SP23", "FA23", "SP24", "FA24", "SP25", "FA25", "SP26"];
+const STUDENT_DEPARTMENTS = ["BCS", "BSE", "BEE", "BBA", "BSM", "BAR", "BCH", "BPH", "BTY", "BMD"];
+
+const ORDER_STATUS_PLAN: Array<{ status: DemoOrderStatus; count: number }> = [
+  { status: "COMPLETED", count: 225 }, // 45%
+  { status: "PENDING", count: 75 },    // 15%
+  { status: "CONFIRMED", count: 70 },  // 14%
+  { status: "PROCESSING", count: 50 }, // 10%
+  { status: "READY", count: 40 },      // 8%
+  { status: "CANCELLED", count: 40 },  // 8%
+];
+
+const ORDER_NOTES = [
+  "Pickup near Main Campus gate after 2 PM.",
+  "Please message before coming to Student Centre.",
+  "Prefer pickup between 11 AM and 1 PM at Library Plaza.",
+  "Collecting outside Engineering Block after lab.",
+  "Cash on campus pickup.",
+  "Needed before Friday presentation.",
+  "Hostel Block pickup works best in the evening.",
+  null,
+  null,
+  null,
+];
+
 export interface GeneratedDemoDataset {
   categories: DemoCategorySpec[];
+  baseCategories: DemoCategorySpec[];
+  additionalCategories: DemoCategorySpec[];
   vendors: DemoVendorSeed[];
+  buyers: DemoBuyerSeed[];
   products: DemoProductSeed[];
+  orders: DemoOrderSeed[];
   uniqueImageUrls: string[];
 }
 
@@ -649,10 +764,141 @@ export function generateDemoDataset(seed = 20261223): GeneratedDemoDataset {
     }
   }
 
+  // ── 3. Generate 500 unique buyer accounts (deterministic separate RNG) ─────
+  const buyerRng = createRng(seed + 1);
+  const buyers: DemoBuyerSeed[] = [];
+  const usedBuyerEmails = new Set<string>();
+  const usedStudentIds = new Set<string>();
+  const usedPhones = new Set<string>();
+
+  for (let i = 0; i < DEMO_BUYER_COUNT; i++) {
+    const num = String(i + 1).padStart(3, "0");
+    const firstName = FIRST_NAMES[(i * 5 + Math.floor(i / 7) + 3) % FIRST_NAMES.length];
+    const lastName = LAST_NAMES[(i * 13 + Math.floor(i / 9) + 5) % LAST_NAMES.length];
+
+    const email = `${slugify(firstName)}.${slugify(lastName)}.b${num}@${DEMO_EMAIL_DOMAIN}`;
+    if (usedBuyerEmails.has(email) || usedEmails.has(email)) {
+      throw new Error(`Duplicate generated buyer email: ${email}`);
+    }
+    usedBuyerEmails.add(email);
+
+    const sem = STUDENT_SEMESTERS[i % STUDENT_SEMESTERS.length];
+    const dept = STUDENT_DEPARTMENTS[(i * 3 + Math.floor(i / 8)) % STUDENT_DEPARTMENTS.length];
+    const studentId = `${sem}-${dept}-${num}`;
+    if (usedStudentIds.has(studentId)) {
+      throw new Error(`Duplicate generated student ID: ${studentId}`);
+    }
+    usedStudentIds.add(studentId);
+
+    const operatorPrefix = 300 + (i % 50);
+    let subscriber: number;
+    let phone: string;
+    do {
+      subscriber = Math.floor(buyerRng() * 9000000) + 1000000;
+      phone = `+92 ${operatorPrefix}-${subscriber}`;
+    } while (usedPhones.has(phone));
+    usedPhones.add(phone);
+
+    buyers.push({
+      index: i,
+      firstName,
+      lastName,
+      email,
+      studentId,
+      phone,
+    });
+  }
+
+  // ── 4. Generate 500 demo orders (1–5 distinct items each) ──────────────────
+  const orderRng = createRng(seed + 2);
+  const statusPool: DemoOrderStatus[] = [];
+  for (const entry of ORDER_STATUS_PLAN) {
+    for (let k = 0; k < entry.count; k++) statusPool.push(entry.status);
+  }
+  if (statusPool.length !== DEMO_ORDER_COUNT) {
+    throw new Error(`Order status plan totals ${statusPool.length}, expected ${DEMO_ORDER_COUNT}`);
+  }
+  // Fisher-Yates deterministic shuffle for status distribution
+  for (let i = statusPool.length - 1; i > 0; i--) {
+    const j = Math.floor(orderRng() * (i + 1));
+    [statusPool[i], statusPool[j]] = [statusPool[j], statusPool[i]];
+  }
+
+  // Anchor dates to the past 120 days up to 2026-12-23T08:00:00Z
+  const anchorMs = Date.parse("2026-12-23T08:00:00.000Z");
+  const windowMs = 120 * 24 * 60 * 60 * 1000;
+
+  const orders: DemoOrderSeed[] = [];
+  let itemGlobalSeq = 1;
+
+  for (let i = 0; i < DEMO_ORDER_COUNT; i++) {
+    const orderSeq = String(i + 1).padStart(5, "0");
+    const orderId = `cmdemoord${orderSeq}`;
+    // Spread across buyers realistically (some buyers have 1-2 orders, others 0)
+    const buyer = buyers[Math.floor(orderRng() * buyers.length)];
+    const status = statusPool[i];
+    const note = ORDER_NOTES[Math.floor(orderRng() * ORDER_NOTES.length)];
+
+    // Completed & cancelled orders lean slightly older; pending/ready lean recent
+    const ageFraction =
+      status === "PENDING"
+        ? orderRng() * 0.15
+        : status === "CONFIRMED" || status === "PROCESSING" || status === "READY"
+          ? orderRng() * 0.35
+          : 0.05 + orderRng() * 0.95;
+
+    const createdAtMs = anchorMs - Math.floor(ageFraction * windowMs);
+    const maxLagMs =
+      status === "PENDING"
+        ? 30 * 60 * 1000
+        : status === "CONFIRMED"
+          ? 6 * 60 * 60 * 1000
+          : status === "PROCESSING" || status === "READY"
+            ? 24 * 60 * 60 * 1000
+            : 5 * 24 * 60 * 60 * 1000;
+    const updatedAtMs = Math.min(anchorMs, createdAtMs + Math.floor(orderRng() * maxLagMs));
+
+    const itemCount = Math.floor(orderRng() * 5) + 1; // 1 to 5 items per order
+    const pickedProductSlugs = new Set<string>();
+    const items: DemoOrderItemSpec[] = [];
+
+    for (let j = 0; j < itemCount; j++) {
+      let product = products[Math.floor(orderRng() * products.length)];
+      while (pickedProductSlugs.has(product.slug)) {
+        product = products[Math.floor(orderRng() * products.length)];
+      }
+      pickedProductSlugs.add(product.slug);
+
+      const qtyRoll = orderRng();
+      const quantity = qtyRoll < 0.65 ? 1 : qtyRoll < 0.9 ? 2 : 3;
+
+      items.push({
+        id: `cmdemoitem${String(itemGlobalSeq++).padStart(5, "0")}`,
+        productSlug: product.slug,
+        quantity,
+      });
+    }
+
+    orders.push({
+      index: i,
+      id: orderId,
+      buyerEmail: buyer.email,
+      status,
+      note,
+      createdAt: new Date(createdAtMs),
+      updatedAt: new Date(updatedAtMs),
+      items,
+    });
+  }
+
   return {
-    categories: DEMO_CATEGORIES,
+    categories: ALL_DEMO_CATEGORIES,
+    baseCategories: DEMO_CATEGORIES,
+    additionalCategories: DEMO_ADDITIONAL_CATEGORIES,
     vendors,
+    buyers,
     products,
+    orders,
     uniqueImageUrls: Array.from(uniqueImageSet),
   };
 }
